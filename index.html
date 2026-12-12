@@ -264,7 +264,7 @@ footer .nm{font-size:2.2rem;color:var(--sage2);line-height:1.1}footer p{color:va
 <div class="fld" id="nameFld"><label for="nom">Tu nombre</label><input id="nom" enterkeyhint="done" autocomplete="name" placeholder="Nombre y apellido"></div>
 <div class="fld" id="medFld"><label>¿Cómo prefieres recibir tus boletos?</label><div class="seg" role="group" aria-label="Medio para recibir boletos"><button type="button" class="segb" data-m="wa" aria-pressed="false">WhatsApp</button><button type="button" class="segb" data-m="mail" aria-pressed="false">Correo</button></div></div>
 <div class="fld" id="ctFld" hidden><label for="ct" id="ctLbl">Tu número de WhatsApp</label><div class="ctrow"><select id="lada" aria-label="Lada del país"><option value="52">🇲🇽 +52</option><option value="1">🇺🇸 +1</option><option value="34">🇪🇸 +34</option><option value="57">🇨🇴 +57</option><option value="54">🇦🇷 +54</option><option value="56">🇨🇱 +56</option><option value="51">🇵🇪 +51</option></select><input id="ct" enterkeyhint="done" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10 dígitos"></div></div>
-<div class="fld" id="msgFld"><label for="msg">Mensaje para los nuevos papás <small>(opcional)</small></label><textarea id="msg" maxlength="400" placeholder="Escríbeles unas palabras con cariño"></textarea></div>
+<div class="fld" id="msgFld"><label for="msg">Mensaje para los nuevos papás <small>(opcional)</small></label><textarea id="msg" maxlength="1000" placeholder="Escríbeles unas palabras con cariño"></textarea></div>
 <button type="button" class="cta go" id="wa"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span id="waTxt">Confirmar</span></button>
 <a class="no" id="decl" href="#" target="_blank" rel="noopener"></a>
 <p class="note" id="note"></p>
@@ -358,7 +358,7 @@ lb.addEventListener("click",e=>{if(e.target===lb)close()});
 document.addEventListener("keydown",e=>{if(!lb.classList.contains("on"))return;if(e.key==="Escape")close();if(e.key==="ArrowLeft")show(i-1);if(e.key==="ArrowRight")show(i+1)});
 lb.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
 lb.addEventListener("touchend",e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>50)show(d<0?i+1:i-1)});})();
-function rec(r,ct){if(!CFG.sheet)return;try{const who=g?g.name:$("nom").value.trim();fetch(CFG.sheet,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({nombre:who,contacto:ct||"",respuesta:r,lugares:g?g.n:1,apuesta:bet==="rosa"?"Niña":bet==="azul"?"Niño":"",medio:med==="wa"?"WhatsApp":med==="mail"?"Correo":"",mensaje:($("msg").value||"").trim().slice(0,400),enlace:decodeURIComponent(location.hash.slice(1))})})}catch(e){}}
+function rec(r,ct){if(!CFG.sheet)return;try{const who=g?g.name:$("nom").value.trim();fetch(CFG.sheet,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({nombre:who,contacto:ct||"",respuesta:r,lugares:g?g.n:1,apuesta:bet==="rosa"?"Niña":bet==="azul"?"Niño":"",medio:med==="wa"?"WhatsApp":med==="mail"?"Correo":"",mensaje:($("msg").value||"").trim().slice(0,1000),enlace:decodeURIComponent(location.hash.slice(1))})})}catch(e){}}
 $("decl").addEventListener("click",()=>rec("no"));
 (function(){const kb=document.createElement("button");kb.type="button";kb.id="kbd";kb.textContent="Listo ✓";kb.setAttribute("aria-label","Ocultar teclado");document.body.appendChild(kb);
  const isF=el=>el&&(el.tagName==="INPUT"||el.tagName==="TEXTAREA"||el.tagName==="SELECT");
@@ -381,8 +381,8 @@ $("wa").addEventListener("click",()=>{const nm=g?g.name:$("nom").value.trim(),ct
  if(!nm){err("Escribe tu nombre para confirmar.");$("nom").focus();return}
  if(!med){err("Elige cómo quieres recibir tus boletos.");return}
  let ct=ct0;
- if(med==="mail"){if(!/^[^s@]+@[^s@]+.[^s@]{2,}$/.test(ct0)){err("Escribe un correo válido.");$("ct").focus();return}}
- else{const dg=ct0.replace(/D/g,""),ld=$("lada").value,okd=ld==="52"?dg.length===10:dg.length>=7&&dg.length<=12;if(!okd){err(ld==="52"?"Escribe tu número de 10 dígitos.":"Escribe un número de WhatsApp válido.");$("ct").focus();return}ct="+"+ld+" "+dg}
+ if(med==="mail"){if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ct0)){err("Escribe un correo válido.");$("ct").focus();return}}
+ else{const dg=ct0.replace(/\D/g,""),ld=$("lada").value,okd=ld==="52"?dg.length===10:dg.length>=7&&dg.length<=12;if(!okd){err(ld==="52"?"Escribe tu número de 10 dígitos.":"Escribe un número de WhatsApp válido.");$("ct").focus();return}ct="+"+ld+" "+dg}
  sent=true;
  if(CFG.sheet)rec("si",ct);else window.open(wa("Hola Jenny y Javier, soy "+nm+" ("+ct+"). Confirmo mi asistencia al Gender Reveal + Baby Shower del domingo 24 de enero, 3:00 pm."+(bet==="rosa"?" Mi apuesta: niña.":bet==="azul"?" Mi apuesta: niño.":"")),"_blank");
  ["rsub","pick","nameFld","medFld","ctFld","msgFld","wa","note"].forEach(i=>$(i).hidden=true);document.querySelector(".bets").hidden=true;$("rh").textContent="¡Gracias!";$("thanks").hidden=false;$("bar").style.display="none";$("card").scrollIntoView({behavior:"smooth",block:"center"})});
